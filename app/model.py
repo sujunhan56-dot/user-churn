@@ -1,3 +1,9 @@
+"""流失预测训练管线：特征工程 → 四模型对比 → SHAP → 干预分层。
+
+数据为 IBM Telco Customer Churn 真实公开数据（data/telco.csv）。
+产物：artifacts/metrics.json（指标，可审计）与 artifacts/model.pkl
+（线上模型包，含 scaler 与特征列顺序）。直接运行本文件即重训。
+"""
 import pandas as pd, numpy as np, json, os
 from sklearn.model_selection import train_test_split, StratifiedKFold, cross_val_score
 from sklearn.linear_model import LogisticRegression
@@ -6,6 +12,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import roc_auc_score, recall_score, precision_score, f1_score, confusion_matrix
 
 def load():
+    """读数据并做特征工程，返回 (X, y, df)；类别变量 One-Hot 后 39 维。"""
     df=pd.read_csv(os.path.join(os.path.dirname(__file__),'..','data','telco.csv'))
     df['TotalCharges']=pd.to_numeric(df['TotalCharges'],errors='coerce')
     df=df.dropna(subset=['TotalCharges']).reset_index(drop=True)
@@ -24,6 +31,7 @@ def load():
     return X,y,df
 
 def train_all():
+    """80/20 分层划分训练四模型，选测试 AUC 最高者落盘并返回指标 dict。"""
     X,y,df=load()
     Xtr,Xte,ytr,yte=train_test_split(X,y,test_size=0.2,random_state=42,stratify=y)
     scaler=StandardScaler().fit(Xtr)

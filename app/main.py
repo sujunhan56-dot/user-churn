@@ -1,3 +1,9 @@
+"""用户流失预测 API。
+
+加载 artifacts/model.pkl（训练见 app/model.py），对单个客户返回
+流失概率、风险层（high/medium/low）与运营干预建议。
+风险层阈值：>=0.7 high，>=0.4 medium，其余 low。
+"""
 from fastapi import FastAPI
 from pydantic import BaseModel
 import pickle, json, os, pandas as pd
@@ -10,7 +16,13 @@ def bundle():
         _bundle=pickle.load(open(os.path.join(BASE,'artifacts','model.pkl'),'rb'))
     return _bundle
 
+def tier_for(probability: float) -> str:
+    """把流失概率映射到干预风险层（阈值与训练分层一致）。"""
+    return 'high' if probability >= 0.7 else 'medium' if probability >= 0.4 else 'low'
+
+
 class Customer(BaseModel):
+    """单个客户的预测输入；未传字段用默认值（月付/光纤/电子支票）。"""
     tenure:int=12; MonthlyCharges:float=70.0; TotalCharges:float=840.0
     Contract:str='Month-to-month'; InternetService:str='Fiber optic'
     PaymentMethod:str='Electronic check'; service_count:int=2
@@ -33,6 +45,6 @@ def predict(c:Customer):
     X=pd.DataFrame([row])[b['columns']]
     Xin=b['scaler'].transform(X) if b['best']=='logistic' else X
     p=float(b['model'].predict_proba(Xin)[0,1])
-    tier='high' if p>=0.7 else 'medium' if p>=0.4 else 'low'
+    tier=tier_for(p)
     action={'high':'专属客服挽留+优惠','medium':'定向优惠推送','low':'常规运营'}[tier]
     return {'churn_probability':round(p,4),'tier':tier,'recommended_action':action}

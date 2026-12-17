@@ -50,3 +50,48 @@ python -m venv .venv && .venv/bin/pip install scikit-learn pandas numpy fastapi 
 - 数据为电信行业公开集，迁移到其他行业需重新训练与校准阈值。
 - 未做概率校准（Platt/Isotonic），分层阈值为经验值。
 - 干预效果未做 A/B 验证，分层只验证了风险区分度。
+
+## 架构
+
+```mermaid
+flowchart LR
+    A[data/telco.csv<br/>IBM Telco 真实数据 7032 条] --> B[app/model.py<br/>特征工程 39 维]
+    B --> C[四模型对比<br/>逻辑回归/随机森林/HistGB/XGBoost]
+    C --> D[SHAP 解释<br/>XGBoost TreeExplainer]
+    C --> E[artifacts/metrics.json<br/>指标与干预分层]
+    C --> F[artifacts/model.pkl<br/>线上模型包]
+    F --> G[app/main.py FastAPI<br/>/health /metrics /predict]
+    G --> H[流失概率 + 风险层<br/>+ 干预建议]
+```
+
+模块划分：`app/model.py` 负责训练（特征工程、模型对比、SHAP、分层统计），
+`app/main.py` 只加载模型包做单客户推理，两者通过 `artifacts/` 产物解耦；
+重训只需重跑 `python -m app.model`，API 无需改代码。
+
+## 快速开始
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python -m app.model            # 训练，写 artifacts/metrics.json + model.pkl
+.venv/bin/python -m pytest tests -q      # 6 个测试
+.venv/bin/uvicorn app.main:app --port 8000
+curl localhost:8000/health
+curl localhost:8000/metrics
+curl -X POST localhost:8000/predict -H 'Content-Type: application/json' \
+  -d '{"tenure":1,"MonthlyCharges":100,"TotalCharges":100,"Contract":"Month-to-month","InternetService":"Fiber optic","PaymentMethod":"Electronic check","service_count":0}'
+```
+
+## 运行示例（实测输出摘录）
+
+以下为本地用 FastAPI TestClient 实际调用 `/predict` 的返回（非截图）：
+
+```text
+# 高风险客户：入网 1 个月、月费 100、月付合约、光纤、电子支票、无增值服务
+high {'churn_probability': 0.8833, 'tier': 'high', 'recommended_action': '专属客服挽留+优惠'}
+
+# 低风险客户：入网 70 个月、月费 30、两年合约、DSL、银行自动扣款、6 项增值服务
+low {'churn_probability': 0.1252, 'tier': 'low', 'recommended_action': '常规运营'}
+```
+
+概率经风险层阈值（≥0.7 high / ≥0.4 medium / 其余 low）映射为干预动作；
+分层区分度见上文「运营干预分层」表（高层实际流失率 64.3% vs 低层 8.1%）。
