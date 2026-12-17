@@ -1,0 +1,176 @@
+{
+  "dataset": "IBM Telco Customer Churn (real public data)",
+  "n": 7032,
+  "churn_rate": 0.2658,
+  "features": 39,
+  "best_model": "random_forest",
+  "models": {
+    "logistic": {
+      "test_auc": 0.8368,
+      "recall@0.5": 0.7888,
+      "precision@0.5": 0.495,
+      "f1@0.5": 0.6082,
+      "cv_auc_mean": 0.8476,
+      "confusion": [
+        [
+          732,
+          301
+        ],
+        [
+          79,
+          295
+        ]
+      ]
+    },
+    "random_forest": {
+      "test_auc": 0.8371,
+      "recall@0.5": 0.7914,
+      "precision@0.5": 0.5139,
+      "f1@0.5": 0.6232,
+      "cv_auc_mean": 0.8454,
+      "confusion": [
+        [
+          753,
+          280
+        ],
+        [
+          78,
+          296
+        ]
+      ]
+    },
+    "hist_gb": {
+      "test_auc": 0.8358,
+      "recall@0.5": 0.5455,
+      "precision@0.5": 0.6201,
+      "f1@0.5": 0.5804,
+      "cv_auc_mean": 0.8449,
+      "confusion": [
+        [
+          908,
+          125
+        ],
+        [
+          170,
+          204
+        ]
+      ]
+    },
+    "xgboost": {
+      "test_auc": 0.8364,
+      "recall@0.5": 0.5321,
+      "precision@0.5": 0.6317,
+      "f1@0.5": 0.5776,
+      "cv_auc_mean": 0.8457,
+      "confusion": [
+        [
+          917,
+          116
+        ],
+        [
+          175,
+          199
+        ]
+      ]
+    }
+  },
+  "shap": {
+    "top_features": [
+      {
+        "feature": "is_monthly",
+        "mean_abs_shap": 0.7729
+      },
+      {
+        "feature": "tenure",
+        "mean_abs_shap": 0.317
+      },
+      {
+        "feature": "charge_diff",
+        "mean_abs_shap": 0.2315
+      },
+      {
+        "feature": "is_fiber",
+        "mean_abs_shap": 0.2279
+      },
+      {
+        "feature": "MonthlyCharges",
+        "mean_abs_shap": 0.1697
+      },
+      {
+        "feature": "TotalCharges",
+        "mean_abs_shap": 0.1629
+      },
+      {
+        "feature": "is_electronic",
+        "mean_abs_shap": 0.1499
+      },
+      {
+        "feature": "avg_monthly",
+        "mean_abs_shap": 0.1499
+      },
+      {
+        "feature": "OnlineSecurity_Yes",
+        "mean_abs_shap": 0.1243
+      },
+      {
+        "feature": "MultipleLines_Yes",
+        "mean_abs_shap": 0.1091
+      }
+    ]
+  },
+  "intervention_tiers": {
+    "high": {
+      "n": 336,
+      "actual_churn_rate": 0.6429
+    },
+    "medium": {
+      "n": 342,
+      "actual_churn_rate": 0.2895
+    },
+    "low": {
+      "n": 729,
+      "actual_churn_rate": 0.0809
+    }
+  },
+  "feature_names": [
+    "SeniorCitizen",
+    "tenure",
+    "MonthlyCharges",
+    "TotalCharges",
+    "avg_monthly",
+    "charge_diff",
+    "service_count",
+    "is_monthly",
+    "is_fiber",
+    "is_electronic",
+    "gender_Male",
+    "Partner_Yes",
+    "Dependents_Yes",
+    "PhoneService_Yes",
+    "MultipleLines_No phone service",
+    "MultipleLines_Yes",
+    "InternetService_Fiber optic",
+    "InternetService_No",
+    "OnlineSecurity_No internet service",
+    "OnlineSecurity_Yes",
+    "OnlineBackup_No internet service",
+    "OnlineBackup_Yes",
+    "DeviceProtection_No internet service",
+    "DeviceProtection_Yes",
+    "TechSupport_No internet service",
+    "TechSupport_Yes",
+    "StreamingTV_No internet service",
+    "StreamingTV_Yes",
+    "StreamingMovies_No internet service",
+    "StreamingMovies_Yes",
+    "Contract_One year",
+    "Contract_Two year",
+    "PaperlessBilling_Yes",
+    "PaymentMethod_Credit card (automatic)",
+    "PaymentMethod_Electronic check",
+    "PaymentMethod_Mailed check",
+    "tenure_group_1-2y",
+    "tenure_group_2-4y",
+    "tenure_group_4y+"
+  ]
+}
