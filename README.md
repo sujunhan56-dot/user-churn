@@ -40,10 +40,12 @@ mean|SHAP| 前五：月付合约 0.773、在网时长 0.317、月费差值 0.232
 python -m venv .venv && .venv/bin/pip install scikit-learn pandas numpy fastapi uvicorn httpx shap xgboost pytest
 .venv/bin/python -m app.model          # 训练并写 artifacts/metrics.json
 .venv/bin/uvicorn app.main:app --port 8000
-.venv/bin/python -m pytest tests -q    # 4 测试
+.venv/bin/python -m pytest tests -q    # 11 测试
 ```
 
 接口：`GET /health`、`GET /metrics`、`POST /predict`（返回流失概率、风险层、干预建议）。
+`/predict` 入参做范围与类别校验（tenure/费用非负、service_count 0-6、合约/接入/支付方式限训练集取值），非法输入返回 422；
+在网时长分箱等派生特征在 serving 侧按训练口径重算，避免训练/serving 特征不一致。
 
 ## 局限
 
@@ -73,7 +75,7 @@ flowchart LR
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m app.model            # 训练，写 artifacts/metrics.json + model.pkl
-.venv/bin/python -m pytest tests -q      # 6 个测试
+.venv/bin/python -m pytest tests -q      # 11 个测试
 .venv/bin/uvicorn app.main:app --port 8000
 curl localhost:8000/health
 curl localhost:8000/metrics
@@ -90,7 +92,7 @@ curl -X POST localhost:8000/predict -H 'Content-Type: application/json' \
 high {'churn_probability': 0.8833, 'tier': 'high', 'recommended_action': '专属客服挽留+优惠'}
 
 # 低风险客户：入网 70 个月、月费 30、两年合约、DSL、银行自动扣款、6 项增值服务
-low {'churn_probability': 0.1252, 'tier': 'low', 'recommended_action': '常规运营'}
+low {'churn_probability': 0.0892, 'tier': 'low', 'recommended_action': '常规运营'}
 ```
 
 概率经风险层阈值（≥0.7 high / ≥0.4 medium / 其余 low）映射为干预动作；
